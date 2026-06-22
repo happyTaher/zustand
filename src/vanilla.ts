@@ -61,6 +61,7 @@ const createStoreImpl: CreateStoreImpl = (createState) => {
   type TState = ReturnType<typeof createState>
   type Listener = (state: TState, prevState: TState) => void
   let state: TState
+  let initialState: TState
   const listeners: Set<Listener> = new Set()
 
   const setState: StoreApi<TState>['setState'] = (partial, replace) => {
@@ -92,7 +93,7 @@ const createStoreImpl: CreateStoreImpl = (createState) => {
   }
 
   const api = { setState, getState, getInitialState, subscribe }
-  const initialState = (state = createState(setState, getState, api))
+  initialState = state = createState(setState, getState, api)
   return api as any
 }
 

@@ -77,6 +77,19 @@ it('can get the initial state', () => {
   expect(store.getInitialState()).toBe(initial)
 })
 
+it('does not throw when getInitialState is called during initialization', () => {
+  // `getState` returns `undefined` if called before the store finishes
+  // initializing; `getInitialState` should behave consistently rather than
+  // throwing a ReferenceError (temporal dead zone).
+  let initialStateDuringInit: unknown
+  const store = createStore((_set, _get, api) => {
+    initialStateDuringInit = api.getInitialState()
+    return { value: 1 }
+  })
+  expect(initialStateDuringInit).toBeUndefined()
+  expect(store.getInitialState()).toStrictEqual({ value: 1 })
+})
+
 it('can set the store', async () => {
   type State = {
     value: number
