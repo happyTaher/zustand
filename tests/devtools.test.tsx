@@ -191,6 +191,37 @@ describe('When state changes...', () => {
       { count: 5, foo: 'baz' },
     )
   })
+
+  it('infers the caller name when the source path contains spaces', async () => {
+    const options = { name: 'testCallerNameWithSpaces', enabled: true }
+    const api = createStore(devtools(() => ({ count: 0 }), options))
+    const [connection] = getNamedConnectionApis(options.name)
+
+    // The frame following the `api.setState` frame is the caller. Its source
+    // path can contain spaces (webpack namespaces like "webpack://my app/...",
+    // Windows paths like "C:\Program Files\...") which must not corrupt the
+    // extracted function name.
+    const syntheticStack = [
+      'Error',
+      '    at api.setState (zustand/esm/middleware.mjs:217:19)',
+      '    at increment (webpack://my app/./src/store.js:10:5)',
+    ].join('\n')
+
+    const RealError = globalThis.Error
+    globalThis.Error = function () {
+      return { stack: syntheticStack }
+    } as unknown as ErrorConstructor
+    try {
+      api.setState({ count: 1 })
+    } finally {
+      globalThis.Error = RealError
+    }
+
+    expect(connection.send).toHaveBeenLastCalledWith(
+      { type: 'increment' },
+      { count: 1 },
+    )
+  })
 })
 
 describe('When state changes with automatic setter inferring...', () => {

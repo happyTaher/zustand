@@ -167,7 +167,10 @@ const removeStoreFromTrackedConnections = (
 }
 
 // V8 (Chrome/Edge/Node): "at <name> (<source>)"
-const v8StackLineRe = /.+ (.+) .+/
+// Capture <name> lazily and stop at " (" so that a <source> containing spaces
+// (e.g. webpack namespaces "webpack://my app/..." or Windows paths
+// "C:\Program Files\...") does not corrupt the extracted name.
+const v8StackLineRe = /^at (.+?) \(/
 // SpiderMonkey (Firefox) / JavaScriptCore (Safari): "<name>@<source>"
 const geckoStackLineRe = /^([^@]+)@/
 
